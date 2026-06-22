@@ -24,6 +24,8 @@ let state = {
   roundResults: [],
   timerInterval: null,
   timeoutTimer: null,
+  answerTimeoutSeconds: CONFIG.answerTimeoutSeconds,
+  maxWrongAttempts: CONFIG.maxWrongAttempts,
 };
 
 let chartInstances = {};
@@ -47,6 +49,19 @@ function escapeHtml(str) {
   const d = document.createElement('div');
   d.textContent = str;
   return d.innerHTML;
+}
+
+function optionalPositiveNumber(value, fallback) {
+  const trimmed = value.trim();
+  if (!trimmed) return fallback;
+
+  const number = Number(trimmed);
+  return Number.isFinite(number) && number > 0 ? number : fallback;
+}
+
+function optionalPositiveInteger(value, fallback) {
+  const number = optionalPositiveNumber(value, fallback);
+  return Math.max(1, Math.floor(number));
 }
 
 // ===== SCREEN MANAGEMENT =====
@@ -83,7 +98,8 @@ function startTimer() {
 
   const bar  = $('timer-bar');
   const text = $('timer-text');
-  const secs = CONFIG.answerTimeoutSeconds;
+  const secs = state.answerTimeoutSeconds;
+  text.textContent = formatTime(secs);
 
   // Reset bar to full width without transition, then animate to zero
   bar.style.transition = 'none';
@@ -127,8 +143,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ===== START SCREEN =====
 function initStartScreen() {
+  $('answer-timeout-seconds').value = CONFIG.answerTimeoutSeconds;
+  $('max-wrong-attempts').value = CONFIG.maxWrongAttempts;
+
   $('start-btn').addEventListener('click', handleStartClick);
   $('player-name').addEventListener('keypress', e => {
+    if (e.key === 'Enter') handleStartClick();
+  });
+  $('answer-timeout-seconds').addEventListener('keypress', e => {
+    if (e.key === 'Enter') handleStartClick();
+  });
+  $('max-wrong-attempts').addEventListener('keypress', e => {
     if (e.key === 'Enter') handleStartClick();
   });
   $('view-history-btn').addEventListener('click', () => {
@@ -147,6 +172,8 @@ function handleStartClick() {
   }
   $('start-error').textContent = '';
   state.playerName = name;
+  state.answerTimeoutSeconds = optionalPositiveNumber($('answer-timeout-seconds').value, CONFIG.answerTimeoutSeconds);
+  state.maxWrongAttempts = optionalPositiveInteger($('max-wrong-attempts').value, CONFIG.maxWrongAttempts);
   $('welcome-name').textContent = name;
   showScreen('screen-select');
 }
@@ -243,7 +270,7 @@ function handleAnswer() {
     setTimeout(nextQuestion, 1200);
   } else {
     state.wrongAttempts++;
-    if (state.wrongAttempts >= CONFIG.maxWrongAttempts) {
+    if (state.wrongAttempts >= state.maxWrongAttempts) {
       clearTimers();
       state.incorrectCount++;
       state.timesPerQuestion.push(timeTaken);
@@ -252,7 +279,7 @@ function handleAnswer() {
       lockInput();
       setTimeout(nextQuestion, 2000);
     } else {
-      const left = CONFIG.maxWrongAttempts - state.wrongAttempts;
+      const left = state.maxWrongAttempts - state.wrongAttempts;
       showFeedback('wrong', `❌ Not quite! ${left} tr${left === 1 ? 'y' : 'ies'} left.`);
       input.value = '';
       input.focus();
@@ -264,8 +291,8 @@ function handleTimeout() {
   clearTimers();
   const q = state.questions[state.currentQuestionIndex];
   state.incorrectCount++;
-  state.timesPerQuestion.push(CONFIG.answerTimeoutSeconds);
-  state.roundResults.push({ correct: false, time: CONFIG.answerTimeoutSeconds, timedOut: true, question: q });
+  state.timesPerQuestion.push(state.answerTimeoutSeconds);
+  state.roundResults.push({ correct: false, time: state.answerTimeoutSeconds, timedOut: true, question: q });
   showFeedback('timeout', `⏰ Time's up! The answer was ${q.answer}.`);
   lockInput();
   setTimeout(nextQuestion, 2200);
