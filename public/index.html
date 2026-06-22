@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Times Table Hero 🦸</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== START SCREEN ===== -->
+  <div id="screen-start" class="screen active">
+    <div class="card">
+      <div class="hero-icon">🦸</div>
+      <h1>Times Table Hero!</h1>
+      <p class="subtitle">Train your brain, become a maths hero!</p>
+
+      <div class="name-section">
+        <label for="player-name">What's your name, hero?</label>
+        <input id="player-name" type="text" placeholder="Enter your name…" maxlength="20" autocomplete="off" />
+        <p id="start-error" class="error-text"></p>
+      </div>
+
+      <button id="start-btn" class="btn btn-primary btn-large">Let's Go! 🚀</button>
+      <button id="view-history-btn" class="btn btn-ghost" style="display:none">📜 View History</button>
+    </div>
+  </div>
+
+  <!-- ===== TABLE SELECTION SCREEN ===== -->
+  <div id="screen-select" class="screen">
+    <div class="card">
+      <h2>Hi, <span id="welcome-name"></span>! 👋</h2>
+      <p class="subtitle">Which times table do you want to practise today?</p>
+      <div id="table-grid" class="table-grid"></div>
+      <button id="select-back-btn" class="btn btn-ghost btn-small">← Back</button>
+    </div>
+  </div>
+
+  <!-- ===== QUESTION SCREEN ===== -->
+  <div id="screen-question" class="screen">
+    <div class="card question-card">
+
+      <div class="question-header">
+        <span id="question-table-label" class="table-label">Table of 2</span>
+        <span id="progress-text" class="progress-text">Question 1 of 12</span>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="timer-section">
+        <div class="timer-bar-wrap">
+          <div id="timer-bar" class="timer-bar"></div>
+        </div>
+        <span id="timer-text" class="timer-text">5.0s</span>
+      </div>
+
+      <div class="question-display">
+        <div id="question-text" class="question-text">2 × 5 = ?</div>
+      </div>
+
+      <div class="answer-section">
+        <input
+          id="answer-input"
+          type="number"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          placeholder="?"
+          min="1"
+          max="144"
+          autocomplete="off"
+        />
+        <button id="submit-btn" class="btn btn-primary">✓ Submit</button>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- ===== RESULTS SCREEN ===== -->
+  <div id="screen-results" class="screen">
+    <div class="card results-card">
+      <h2>🎉 Well done, <span id="result-name"></span>!</h2>
+
+      <div id="result-stars" class="stars-display"></div>
+      <p id="result-message" class="result-message"></p>
+
+      <div class="stats-grid">
+        <div class="stat-box stat-purple">
+          <span class="stat-label">Times Table</span>
+          <span class="stat-value" id="result-table">2×</span>
+        </div>
+        <div class="stat-box stat-green">
+          <span class="stat-label">Correct ✅</span>
+          <span class="stat-value"><span id="result-correct">0</span>/<span id="result-total">12</span></span>
+        </div>
+        <div class="stat-box stat-red">
+          <span class="stat-label">Wrong / Timeout ❌</span>
+          <span class="stat-value" id="result-incorrect">0</span>
+        </div>
+        <div class="stat-box stat-blue">
+          <span class="stat-label">Total Time ⏱️</span>
+          <span class="stat-value" id="result-total-time">0s</span>
+        </div>
+        <div class="stat-box stat-orange">
+          <span class="stat-label">Avg per Question</span>
+          <span class="stat-value" id="result-avg-time">0s</span>
+        </div>
+      </div>
+
+      <div class="charts-section" id="charts-section">
+        <div class="chart-box">
+          <h3>Score Summary</h3>
+          <canvas id="chart-score"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>Time per Question</h3>
+          <p class="chart-legend">
+            <span class="legend-blue">■</span> Correct &nbsp;
+            <span class="legend-yellow">■</span> Wrong / Timeout
+          </p>
+          <canvas id="chart-time"></canvas>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button id="play-again-btn" class="btn btn-primary">🔄 Play Again</button>
+        <button id="change-table-btn" class="btn btn-secondary">📋 Change Table</button>
+        <button id="results-history-btn" class="btn btn-ghost">📜 History</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HISTORY SCREEN ===== -->
+  <div id="screen-history" class="screen">
+    <div class="card history-card">
+      <h2>📜 Practice History</h2>
+      <p class="subtitle">Your last 7 days of practice</p>
+
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Name</th>
+              <th>Table</th>
+              <th>Score</th>
+              <th>Time</th>
+              <th>Avg/Q</th>
+              <th>Rating</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+
+      <button id="history-back-btn" class="btn btn-ghost">← Back</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
