@@ -26,6 +26,7 @@ let state = {
   timeoutTimer: null,
   answerTimeoutSeconds: CONFIG.answerTimeoutSeconds,
   maxWrongAttempts: CONFIG.maxWrongAttempts,
+  countdownTimer: null,
 };
 
 let chartInstances = {};
@@ -68,6 +69,32 @@ function optionalPositiveInteger(value, fallback) {
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $(id).classList.add('active');
+}
+
+function playCountdownSound(step) {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+
+  try {
+    const context = new AudioContext();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const isGo = step === 'GO!';
+
+    oscillator.type = isGo ? 'triangle' : 'sine';
+    oscillator.frequency.value = isGo ? 740 : 440 + Number(step) * 70;
+    gain.gain.setValueAtTime(0.001, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.18, context.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + (isGo ? 0.28 : 0.16));
+
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.onended = () => context.close();
+    oscillator.start();
+    oscillator.stop(context.currentTime + (isGo ? 0.3 : 0.18));
+  } catch (_) {
+    // Sound is optional; browsers may block Web Audio in some contexts.
+  }
 }
 
 // ===== QUESTION GENERATION =====
@@ -204,6 +231,7 @@ function initTableSelection() {
 
 // ===== GAME ROUND =====
 function startRound(table) {
+  clearTimeout(state.countdownTimer);
   state.selectedTable = table;
   state.questions = generateQuestions(table);
   state.currentQuestionIndex = 0;
@@ -211,11 +239,42 @@ function startRound(table) {
   state.incorrectCount = 0;
   state.timesPerQuestion = [];
   state.roundResults = [];
-  state.totalStartTime = Date.now();
 
   $('question-table-label').textContent = `Table of ${table}`;
-  showScreen('screen-question');
-  showQuestion();
+  startCountdown();
+}
+
+function startCountdown() {
+  const steps = ['3', '2', '1', 'GO!'];
+  let index = 0;
+
+  $('countdown-table-label').textContent = `Table of ${state.selectedTable}`;
+  $('countdown-message').textContent = 'Get ready!';
+  showScreen('screen-countdown');
+
+  function showStep() {
+    const step = steps[index];
+    const text = $('countdown-text');
+    text.textContent = step;
+    text.classList.remove('pop-go');
+    void text.offsetWidth;
+    text.classList.add('pop-go');
+    $('countdown-message').textContent = step === 'GO!' ? 'Blast off!' : 'Get ready!';
+    playCountdownSound(step);
+
+    index++;
+    if (index < steps.length) {
+      state.countdownTimer = setTimeout(showStep, 850);
+    } else {
+      state.countdownTimer = setTimeout(() => {
+        state.totalStartTime = Date.now();
+        showScreen('screen-question');
+        showQuestion();
+      }, 700);
+    }
+  }
+
+  showStep();
 }
 
 function showQuestion() {

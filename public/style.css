@@ -210,6 +210,77 @@ input[type="number"] { -moz-appearance: textfield; }
 }
 .table-btn:active { transform: scale(1.05); }
 
+/* ===== COUNTDOWN SCREEN ===== */
+.countdown-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 214, 102, 0.45), transparent 26%),
+    radial-gradient(circle at 84% 24%, rgba(96, 165, 250, 0.35), transparent 24%),
+    radial-gradient(circle at 50% 86%, rgba(236, 72, 153, 0.28), transparent 30%),
+    #fff;
+}
+
+.countdown-table-label {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #7C3AED;
+  background: #F3F0FF;
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  margin-bottom: 1rem;
+}
+
+.countdown-burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 17rem;
+  opacity: 0.12;
+  animation: spinPulse 2.1s linear infinite;
+  pointer-events: none;
+}
+
+.countdown-text {
+  position: relative;
+  z-index: 1;
+  min-height: 1.1em;
+  font-size: 7rem;
+  line-height: 1;
+  font-weight: 900;
+  color: #EC4899;
+  text-shadow: 0 8px 0 #FDE68A, 0 16px 28px rgba(0,0,0,0.2);
+}
+
+.countdown-text.pop-go { animation: countdownPop 0.55s cubic-bezier(.18,.89,.32,1.28); }
+
+.countdown-message {
+  position: relative;
+  z-index: 1;
+  margin-top: 1rem;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #3730A3;
+}
+
+@keyframes countdownPop {
+  0% { transform: scale(0.35) rotate(-10deg); opacity: 0; }
+  65% { transform: scale(1.18) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@keyframes spinPulse {
+  0% { transform: rotate(0deg) scale(0.95); }
+  50% { transform: rotate(180deg) scale(1.08); }
+  100% { transform: rotate(360deg) scale(0.95); }
+}
+
 /* ===== QUESTION SCREEN ===== */
 .question-card { padding: 2rem; }
 
